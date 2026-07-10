@@ -33,33 +33,33 @@ class ConfirmPage extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               const Text(
                 'Apakah sudah benar?',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
               const Spacer(),
 
               // Kartu hasil — sangat visual: emoji besar + angka besar
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 36),
+                padding: const EdgeInsets.symmetric(vertical: 28),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: AppTheme.hijau, width: 3),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppTheme.hijau, width: 2),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x22000000), blurRadius: 16),
+                    BoxShadow(color: Color(0x1A000000), blurRadius: 14),
                   ],
                 ),
                 child: Column(
                   children: [
-                    Text(setoran.emoji, style: const TextStyle(fontSize: 90)),
-                    const SizedBox(height: 12),
+                    Text(setoran.emoji, style: const TextStyle(fontSize: 72)),
+                    const SizedBox(height: 10),
                     Text(
                       '${setoran.jumlah}',
                       style: const TextStyle(
-                        fontSize: 64,
+                        fontSize: 52,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.hijau,
                         height: 1,
@@ -68,23 +68,34 @@ class ConfirmPage extends StatelessWidget {
                     Text(
                       '${setoran.satuan} ${setoran.barang}'.toUpperCase(),
                       style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
                       ),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Hasil NLP -> JSON (transparansi data yang dikirim)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: const Text(
-                  '🧾 Data (JSON)',
-                  style: TextStyle(fontSize: 15, color: AppTheme.abu),
+                title: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(
+                      Icons.receipt_long_outlined,
+                      size: 16,
+                      color: AppTheme.abu,
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'Data (JSON)',
+                      style: TextStyle(fontSize: 12, color: AppTheme.abu),
+                    ),
+                  ],
                 ),
                 children: [
                   Container(
@@ -100,7 +111,7 @@ class ConfirmPage extends StatelessWidget {
                       ).convert(setoran.toJson()),
                       style: const TextStyle(
                         color: Color(0xFFA5D6A7),
-                        fontSize: 13,
+                        fontSize: 12,
                         fontFamily: 'monospace',
                       ),
                     ),
@@ -110,20 +121,20 @@ class ConfirmPage extends StatelessWidget {
 
               const Spacer(),
 
-              // Dua tombol besar: benar / ulangi
+              // Dua tombol: benar / ulangi
               ElevatedButton.icon(
                 onPressed: () => _lanjut(context),
-                icon: const Icon(Icons.check_circle, size: 32),
+                icon: const Icon(Icons.check_circle, size: 22),
                 label: const Text('BENAR, LANJUT'),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).pop(),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppTheme.kuning,
-                  side: const BorderSide(color: AppTheme.kuning, width: 2),
+                  side: const BorderSide(color: AppTheme.kuning, width: 1.5),
                 ),
-                icon: const Icon(Icons.replay, size: 32),
+                icon: const Icon(Icons.replay, size: 20),
                 label: const Text('ULANGI BICARA'),
               ),
             ],

@@ -9,18 +9,29 @@ class AppUser {
   final String? fotoUrl;
 }
 
-/// Layanan autentikasi dengan Google Sign-In.
+/// Dilempar saat email/password tidak valid.
+class AuthException implements Exception {
+  AuthException(this.pesan);
+  final String pesan;
+}
+
+/// Layanan autentikasi.
 ///
-/// Catatan: agar Google Sign-In berfungsi penuh, daftarkan aplikasi di
-/// Google Cloud Console / Firebase (SHA-1 untuk Android, clientId untuk iOS).
-/// Tombol "Masuk sebagai Tamu" disediakan agar demo tetap berjalan
-/// sebelum konfigurasi selesai.
+/// Mendukung tiga cara masuk:
+/// 1. Google Sign-In (butuh konfigurasi Google Cloud Console / Firebase:
+///    SHA-1 untuk Android, clientId untuk iOS).
+/// 2. Email & Password — saat ini disimpan di memori sebagai simulasi.
+///    TODO(backend): ganti dengan panggilan API/Firebase Auth sungguhan.
+/// 3. Mode Tamu — agar demo tetap berjalan sebelum backend/Google siap.
 class AuthService {
   AuthService._();
 
   static final AuthService instance = AuthService._();
 
   final GoogleSignIn _googleSignIn = GoogleSignIn(scopes: ['email']);
+
+  /// Penyimpanan sementara akun email/password (khusus demo, bukan aman).
+  final Map<String, String> _akunTerdaftar = {};
 
   AppUser? currentUser;
 
@@ -38,7 +49,36 @@ class AuthService {
     return currentUser;
   }
 
-  /// Mode tamu untuk demo / pengguna tanpa akun Google.
+  /// Daftar akun baru dengan nama, email, dan password.
+  Future<AppUser> registerWithEmail({
+    required String nama,
+    required String email,
+    required String password,
+  }) async {
+    final emailBersih = email.trim().toLowerCase();
+    if (_akunTerdaftar.containsKey(emailBersih)) {
+      throw AuthException('Email ini sudah terdaftar. Silakan masuk.');
+    }
+    _akunTerdaftar[emailBersih] = password;
+    currentUser = AppUser(nama: nama.trim(), email: emailBersih);
+    return currentUser!;
+  }
+
+  /// Masuk dengan email & password yang sudah terdaftar.
+  Future<AppUser> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final emailBersih = email.trim().toLowerCase();
+    final sandi = _akunTerdaftar[emailBersih];
+    if (sandi == null || sandi != password) {
+      throw AuthException('Email atau password salah.');
+    }
+    currentUser = AppUser(nama: 'Anggota Koperasi', email: emailBersih);
+    return currentUser!;
+  }
+
+  /// Mode tamu untuk demo / pengguna tanpa akun.
   AppUser signInAsGuest() {
     currentUser = const AppUser(
       nama: 'Anggota Koperasi',
@@ -51,7 +91,7 @@ class AuthService {
     try {
       await _googleSignIn.signOut();
     } catch (_) {
-      // abaikan — mungkin masuk sebagai tamu
+      // abaikan — mungkin masuk sebagai tamu / email
     }
     currentUser = null;
   }

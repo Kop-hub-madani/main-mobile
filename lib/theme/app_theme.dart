@@ -4,19 +4,29 @@ import 'package:flutter/material.dart';
 ///
 /// Prinsip desain untuk pengguna dengan literasi rendah:
 /// - Tombol besar (mudah ditekan)
-/// - Teks besar dan kontras tinggi
+/// - Teks jelas dan kontras tinggi
 /// - Satu aksi utama per layar
 /// - Ikon/emoji besar sebagai penunjuk visual
+///
+/// Font: Poppins, di-bundle secara lokal (assets/fonts) agar aplikasi tetap
+/// tampil konsisten tanpa perlu koneksi internet di daerah minim sinyal.
 class AppTheme {
   AppTheme._();
 
-  // Warna utama
+  static const String fontFamily = 'Poppins';
+
+  // Warna utama — dipakai di Beranda & alur Lapor Setoran
   static const Color hijau = Color(0xFF2E7D32); // hijau koperasi
   static const Color hijauMuda = Color(0xFFE8F5E9);
   static const Color kuning = Color(0xFFF9A825); // aksen telur/panen
   static const Color krem = Color(0xFFFFFDF6); // latar lembut
   static const Color merah = Color(0xFFC62828);
   static const Color abu = Color(0xFF616161);
+
+  // Warna khusus halaman Masuk & Daftar (base merah)
+  static const Color merahAuth = Color(0xFFD32F2F);
+  static const Color merahAuthGelap = Color(0xFFB71C1C);
+  static const Color merahAuthMuda = Color(0xFFFFEBEE);
 
   static ThemeData get light {
     final base = ThemeData(
@@ -27,7 +37,7 @@ class AppTheme {
         secondary: kuning,
       ),
       scaffoldBackgroundColor: krem,
-      fontFamily: null,
+      fontFamily: fontFamily,
     );
 
     return base.copyWith(
@@ -37,8 +47,9 @@ class AppTheme {
         centerTitle: true,
         elevation: 0,
         titleTextStyle: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
+          fontFamily: fontFamily,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
       ),
@@ -46,40 +57,59 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: hijau,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(64),
+          minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
+            fontFamily: fontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: hijau,
-          minimumSize: const Size.fromHeight(64),
-          side: const BorderSide(color: hijau, width: 2),
+          minimumSize: const Size.fromHeight(52),
+          side: const BorderSide(color: hijau, width: 1.5),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: hijau,
-          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       cardTheme: const CardThemeData(
         color: Colors.white,
         elevation: 2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(20)),
+          borderRadius: BorderRadius.all(Radius.circular(18)),
         ),
+      ),
+      textTheme: base.textTheme.apply(
+        fontFamily: fontFamily,
+        // Cadangan agar emoji tetap tampil (bukan kotak "tofu") walau
+        // font utama (Poppins) tidak memiliki glyph emoji berwarna.
+        fontFamilyFallback: const [
+          'Noto Color Emoji',
+          'Apple Color Emoji',
+          'Segoe UI Emoji',
+        ],
       ),
     );
   }

@@ -25,20 +25,24 @@ class GoogleButton extends StatelessWidget {
       ),
       child: loading
           ? const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(strokeWidth: 3),
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
             )
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const _GoogleLogo(),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -54,8 +58,8 @@ class _GoogleLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 32,
-      height: 32,
+      width: 26,
+      height: 26,
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
@@ -78,7 +82,7 @@ class _GoogleLogo extends StatelessWidget {
         child: const Text(
           'G',
           style: TextStyle(
-            fontSize: 20,
+            fontSize: 16,
             fontWeight: FontWeight.w900,
             color: Colors.white,
           ),

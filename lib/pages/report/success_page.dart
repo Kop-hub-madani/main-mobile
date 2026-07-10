@@ -56,38 +56,38 @@ class _SuccessPageState extends State<SuccessPage>
                 ScaleTransition(
                   scale: _scale,
                   child: Container(
-                    width: 180,
-                    height: 180,
+                    width: 150,
+                    height: 150,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.check_rounded,
-                      size: 130,
+                      size: 100,
                       color: AppTheme.hijau,
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 32),
+                const SizedBox(height: 28),
                 const Text(
                   'Setoran Terkirim!',
                   style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Text(
                   '${s.emoji} ${s.jumlah} ${s.satuan} ${s.barang}',
-                  style: const TextStyle(fontSize: 24, color: Colors.white),
+                  style: const TextStyle(fontSize: 16, color: Colors.white),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 const Text(
                   'Sedang diproses koperasi ✅',
-                  style: TextStyle(fontSize: 18, color: Colors.white70),
+                  style: TextStyle(fontSize: 13, color: Colors.white70),
                 ),
 
                 const Spacer(),

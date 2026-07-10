@@ -75,21 +75,34 @@ class _CameraPageState extends State<CameraPage> {
           child: Column(
             children: [
               const SizedBox(height: 8),
-              Text(
-                '📸 Foto tumpukan ${s.barang} Anda',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.photo_camera_outlined,
+                    size: 20,
+                    color: Colors.black87,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'Foto tumpukan ${s.barang} Anda',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Text(
                 'Supaya koperasi bisa memeriksa ${s.jumlah} ${s.satuan} ${s.barang}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, color: AppTheme.abu),
+                style: const TextStyle(fontSize: 13, color: AppTheme.abu),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // Area foto: instruksi visual atau hasil foto
               Expanded(
@@ -119,20 +132,20 @@ class _CameraPageState extends State<CameraPage> {
                             children: [
                               Text(
                                 s.emoji,
-                                style: const TextStyle(fontSize: 72),
+                                style: const TextStyle(fontSize: 60),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 10),
                               const Icon(
                                 Icons.photo_camera,
-                                size: 64,
+                                size: 52,
                                 color: AppTheme.hijau,
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 10),
                               const Text(
                                 'Tekan di sini\nuntuk membuka kamera',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 18,
+                                  fontSize: 14,
                                   color: AppTheme.hijau,
                                   fontWeight: FontWeight.w600,
                                   height: 1.4,

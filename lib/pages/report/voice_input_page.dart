@@ -23,6 +23,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
 
   bool _speechTersedia = false;
   bool _mendengarkan = false;
+  bool _sedangDiproses = false;
   String _teksUcapan = '';
   String? _pesanGagal;
 
@@ -46,6 +47,10 @@ class _VoiceInputPageState extends State<VoiceInputPage>
         onStatus: (status) {
           if (status == 'notListening' || status == 'done') {
             if (mounted) setState(() => _mendengarkan = false);
+            // Mesin speech-to-text kadang berhenti sendiri (mis. jeda
+            // terlalu lama) tanpa pernah mengirim finalResult. Proses saja
+            // teks yang sempat tertangkap agar pengguna tidak macet di sini.
+            _prosesJikaAda();
           }
         },
         onError: (_) {
@@ -64,6 +69,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
       _teksUcapan = '';
       _pesanGagal = null;
       _mendengarkan = true;
+      _sedangDiproses = false;
     });
     await _speech.listen(
       onResult: _hasilUcapan,
@@ -74,16 +80,25 @@ class _VoiceInputPageState extends State<VoiceInputPage>
     );
   }
 
+  /// Dipanggil dari tombol STOP — berhenti mendengar lalu langsung proses
+  /// apa pun yang sempat terdengar, tanpa menunggu status akhir mesin.
   Future<void> _berhentiDengar() async {
     await _speech.stop();
     if (mounted) setState(() => _mendengarkan = false);
+    _prosesJikaAda();
   }
 
   void _hasilUcapan(SpeechRecognitionResult hasil) {
     setState(() => _teksUcapan = hasil.recognizedWords);
-    if (hasil.finalResult && _teksUcapan.isNotEmpty) {
-      _prosesTeks(_teksUcapan);
+    if (hasil.finalResult) {
+      _prosesJikaAda();
     }
+  }
+
+  void _prosesJikaAda() {
+    if (_sedangDiproses || _teksUcapan.trim().isEmpty) return;
+    _sedangDiproses = true;
+    _prosesTeks(_teksUcapan);
   }
 
   /// Ubah teks menjadi data setoran (NLP -> JSON), lalu ke layar konfirmasi.
@@ -93,6 +108,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
       setState(() {
         _pesanGagal =
             'Maaf, belum dipahami.\nCoba ucapkan seperti: "Setoran 200 telur"';
+        _sedangDiproses = false;
       });
       return;
     }
@@ -109,6 +125,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
       setState(() {
         _teksUcapan = '';
         _pesanGagal = null;
+        _sedangDiproses = false;
       });
     }
   }
@@ -129,21 +146,21 @@ class _VoiceInputPageState extends State<VoiceInputPage>
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(
                 _mendengarkan
                     ? 'Silakan bicara...'
                     : 'Tekan mikrofon, lalu ucapkan setoran Anda',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               const Text(
                 'Contoh: "Setoran 200 telur"',
-                style: TextStyle(fontSize: 17, color: AppTheme.abu),
+                style: TextStyle(fontSize: 13, color: AppTheme.abu),
               ),
               const Spacer(),
 
@@ -155,8 +172,8 @@ class _VoiceInputPageState extends State<VoiceInputPage>
                       ? _pulse
                       : const AlwaysStoppedAnimation(1),
                   child: Container(
-                    width: 190,
-                    height: 190,
+                    width: 170,
+                    height: 170,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: _mendengarkan ? AppTheme.merah : AppTheme.hijau,
@@ -164,37 +181,52 @@ class _VoiceInputPageState extends State<VoiceInputPage>
                         BoxShadow(
                           color:
                               (_mendengarkan ? AppTheme.merah : AppTheme.hijau)
-                                  .withValues(alpha: 0.4),
-                          blurRadius: 30,
-                          spreadRadius: _mendengarkan ? 10 : 2,
+                                  .withValues(alpha: 0.35),
+                          blurRadius: 26,
+                          spreadRadius: _mendengarkan ? 8 : 2,
                         ),
                       ],
                     ),
                     child: Icon(
-                      _mendengarkan ? Icons.hearing : Icons.mic,
-                      size: 90,
+                      _mendengarkan ? Icons.stop_rounded : Icons.mic_rounded,
+                      size: 68,
                       color: Colors.white,
                     ),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 18),
+
+              // Tombol STOP eksplisit — sesuai permintaan, tidak hanya
+              // mengandalkan ketuk-ulang pada lingkaran mikrofon.
+              if (_mendengarkan)
+                OutlinedButton.icon(
+                  onPressed: _berhentiDengar,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.merah,
+                    side: const BorderSide(color: AppTheme.merah, width: 1.5),
+                  ),
+                  icon: const Icon(Icons.stop_circle_outlined, size: 20),
+                  label: const Text('Berhenti & Kirim'),
+                ),
+
+              const SizedBox(height: 20),
 
               // Teks yang terdengar
               if (_teksUcapan.isNotEmpty)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppTheme.hijauMuda,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     '"$_teksUcapan"',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 14,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -205,7 +237,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
                 Text(
                   _pesanGagal!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 17, color: AppTheme.merah),
+                  style: const TextStyle(fontSize: 13, color: AppTheme.merah),
                 ),
               ],
 
@@ -217,7 +249,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
                 const Text(
                   'Mikrofon tidak tersedia di perangkat ini.\nCoba dengan contoh:',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, color: AppTheme.abu),
+                  style: TextStyle(fontSize: 12, color: AppTheme.abu),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -234,7 +266,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
                         backgroundColor: AppTheme.hijauMuda,
                         label: Text(
                           contoh,
-                          style: const TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 13),
                         ),
                         onPressed: () => _prosesTeks(contoh),
                       ),

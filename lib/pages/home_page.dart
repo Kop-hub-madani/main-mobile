@@ -73,26 +73,26 @@ class _HomePageState extends State<HomePage> {
             // Kepala halaman: salam + nama + tombol keluar
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(24, 20, 12, 28),
+              padding: const EdgeInsets.fromLTRB(22, 18, 10, 24),
               decoration: const BoxDecoration(
                 color: AppTheme.hijau,
                 borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(32),
+                  bottom: Radius.circular(28),
                 ),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
-                    radius: 28,
+                    radius: 24,
                     backgroundColor: Colors.white,
                     backgroundImage: user?.fotoUrl != null
                         ? NetworkImage(user!.fotoUrl!)
                         : null,
                     child: user?.fotoUrl == null
-                        ? const Text('👨‍🌾', style: TextStyle(fontSize: 28))
+                        ? const Text('👨‍🌾', style: TextStyle(fontSize: 22))
                         : null,
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +100,7 @@ class _HomePageState extends State<HomePage> {
                         Text(
                           _salam,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 12,
                             color: Colors.white70,
                           ),
                         ),
@@ -109,8 +109,8 @@ class _HomePageState extends State<HomePage> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
                         ),
@@ -122,7 +122,7 @@ class _HomePageState extends State<HomePage> {
                     icon: const Icon(
                       Icons.logout,
                       color: Colors.white,
-                      size: 30,
+                      size: 24,
                     ),
                     tooltip: 'Keluar',
                   ),
@@ -130,14 +130,14 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
 
             // Tombol utama: LAPOR SETORAN (aksi satu-satunya yang penting)
             GestureDetector(
               onTap: _laporSetoran,
               child: Container(
-                width: 210,
-                height: 210,
+                width: 188,
+                height: 188,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
@@ -147,23 +147,23 @@ class _HomePageState extends State<HomePage> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.hijau.withValues(alpha: 0.4),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
+                      color: AppTheme.hijau.withValues(alpha: 0.35),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
                     ),
                   ],
                 ),
                 child: const Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.mic, size: 80, color: Colors.white),
-                    SizedBox(height: 8),
+                    Icon(Icons.mic_rounded, size: 68, color: Colors.white),
+                    SizedBox(height: 6),
                     Text(
                       'LAPOR\nSETORAN',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                         height: 1.2,
                       ),
@@ -172,22 +172,22 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             const Text(
               'Tekan tombol, lalu ucapkan setoran Anda',
-              style: TextStyle(fontSize: 16, color: AppTheme.abu),
+              style: TextStyle(fontSize: 13, color: AppTheme.abu),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
 
             // Riwayat setoran — visual, tanpa banyak teks
             Expanded(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                   boxShadow: [
                     BoxShadow(color: Color(0x14000000), blurRadius: 12),
                   ],
@@ -195,12 +195,22 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      '📋 Riwayat Setoran',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: const [
+                        Icon(
+                          Icons.assignment_outlined,
+                          size: 18,
+                          color: Colors.black87,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Riwayat Setoran',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Expanded(
@@ -210,7 +220,7 @@ class _HomePageState extends State<HomePage> {
                                 'Belum ada setoran.\nTekan tombol hijau di atas! 👆',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 17,
+                                  fontSize: 13,
                                   color: AppTheme.abu,
                                   height: 1.5,
                                 ),
@@ -248,15 +258,15 @@ class _KartuRiwayat extends StatelessWidget {
         '${jam.hour.toString().padLeft(2, '0')}:${jam.minute.toString().padLeft(2, '0')}';
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.hijauMuda,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Text(setoran.emoji, style: const TextStyle(fontSize: 40)),
-          const SizedBox(width: 14),
+          Text(setoran.emoji, style: const TextStyle(fontSize: 32)),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,18 +274,18 @@ class _KartuRiwayat extends StatelessWidget {
                 Text(
                   '${setoran.jumlah} ${setoran.satuan} ${setoran.barang}',
                   style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   'Hari ini • $waktu',
-                  style: const TextStyle(fontSize: 14, color: AppTheme.abu),
+                  style: const TextStyle(fontSize: 11, color: AppTheme.abu),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.check_circle, color: AppTheme.hijau, size: 34),
+          const Icon(Icons.check_circle, color: AppTheme.hijau, size: 26),
         ],
       ),
     );

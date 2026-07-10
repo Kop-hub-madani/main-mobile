@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/auth_text_field.dart';
 import '../widgets/google_button.dart';
 import 'home_page.dart';
 import 'register_page.dart';
 
-/// Halaman Masuk — satu aksi utama: masuk dengan Google.
+/// Halaman Masuk.
+///
+/// Mendukung Email & Password serta Google Sign-In (base warna merah).
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -15,10 +18,40 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool _loading = false;
+  final _formKey = GlobalKey<FormState>();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+
+  bool _loadingEmail = false;
+  bool _loadingGoogle = false;
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _masukEmail() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _loadingEmail = true);
+    try {
+      await AuthService.instance.signInWithEmail(
+        email: _emailCtrl.text,
+        password: _passwordCtrl.text,
+      );
+      if (!mounted) return;
+      _keBeranda();
+    } on AuthException catch (e) {
+      _tampilkanPesan(e.pesan);
+    } finally {
+      if (mounted) setState(() => _loadingEmail = false);
+    }
+  }
 
   Future<void> _masukGoogle() async {
-    setState(() => _loading = true);
+    if (_loading) return;
+    setState(() => _loadingGoogle = true);
     try {
       final user = await AuthService.instance.signInWithGoogle();
       if (!mounted) return;
@@ -26,24 +59,42 @@ class _LoginPageState extends State<LoginPage> {
         _keBeranda();
       }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Google Sign-In belum dikonfigurasi. Gunakan "Masuk sebagai Tamu" untuk demo.',
-            style: TextStyle(fontSize: 16),
-          ),
-          backgroundColor: AppTheme.merah,
-        ),
+      _tampilkanPesan(
+        'Google Sign-In belum dikonfigurasi. Gunakan Email/Password atau '
+        'daftar dulu untuk mencoba.',
       );
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => _loadingGoogle = false);
     }
   }
 
-  void _masukTamu() {
-    AuthService.instance.signInAsGuest();
-    _keBeranda();
+  void _tampilkanPesan(String pesan) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(pesan, style: const TextStyle(fontSize: 14)),
+        backgroundColor: AppTheme.merah,
+      ),
+    );
+  }
+
+  void _lupaPassword() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Lupa Password'),
+        content: const Text(
+          'Fitur pemulihan password akan segera hadir. '
+          'Sementara ini, hubungi pengurus koperasi Anda.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Mengerti'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _keBeranda() {
@@ -52,113 +103,185 @@ class _LoginPageState extends State<LoginPage> {
     ).pushReplacement(MaterialPageRoute(builder: (_) => const HomePage()));
   }
 
+  bool get _loading => _loadingEmail || _loadingGoogle;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.hijau,
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Bagian atas: logo & nama aplikasi
-            Expanded(
-              flex: 4,
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Logo & nama aplikasi
+                Row(
                   children: [
                     Container(
-                      width: 130,
-                      height: 130,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.merahAuthMuda,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
                       ),
                       alignment: Alignment.center,
-                      child: const Text('🐔', style: TextStyle(fontSize: 64)),
+                      child: const Text('🐔', style: TextStyle(fontSize: 22)),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(width: 10),
                     const Text(
                       'Koperasi Desa',
                       style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.merahAuth,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Lapor setoran cukup dengan suara',
-                      style: TextStyle(fontSize: 17, color: Colors.white70),
                     ),
                   ],
                 ),
-              ),
-            ),
-            // Bagian bawah: kartu masuk
-            Expanded(
-              flex: 3,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
+                const SizedBox(height: 32),
+                const Text(
+                  'Masuk ke Akun Anda',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
-                child: SingleChildScrollView(
-                  child: Column(
+                const SizedBox(height: 6),
+                const Text(
+                  'Lapor setoran koperasi Anda cukup dengan suara.',
+                  style: TextStyle(fontSize: 13, color: AppTheme.abu),
+                ),
+                const SizedBox(height: 28),
+
+                AuthTextField(
+                  label: 'Email',
+                  hint: 'Masukan email anda',
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) {
+                      return 'Email tidak boleh kosong';
+                    }
+                    if (!v.contains('@')) return 'Format email tidak valid';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                AuthTextField(
+                  label: 'Password',
+                  hint: 'Masukkan Password Anda',
+                  controller: _passwordCtrl,
+                  isPassword: true,
+                  validator: (v) {
+                    if (v == null || v.isEmpty) {
+                      return 'Password tidak boleh kosong';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _loading ? null : _lupaPassword,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTheme.merahAuth,
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text('Lupa password?'),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                ElevatedButton(
+                  onPressed: _loading ? null : _masukEmail,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.merahAuth,
+                  ),
+                  child: _loadingEmail
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Login'),
+                ),
+                const SizedBox(height: 20),
+
+                Row(
+                  children: const [
+                    Expanded(child: Divider(color: Color(0xFFE0E0E0))),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'Atau',
+                        style: TextStyle(fontSize: 13, color: AppTheme.abu),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: Color(0xFFE0E0E0))),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                GoogleButton(
+                  label: 'Sign in with Google',
+                  loading: _loadingGoogle,
+                  onPressed: _masukGoogle,
+                ),
+                const SizedBox(height: 24),
+
+                Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'Selamat Datang! 👋',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                        'Belum punya akun? ',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      GestureDetector(
+                        onTap: _loading
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const RegisterPage(),
+                                ),
+                              ),
+                        child: const Text(
+                          'Daftar di sini',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.merahAuth,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      GoogleButton(
-                        label: 'Masuk dengan Google',
-                        loading: _loading,
-                        onPressed: _masukGoogle,
-                      ),
-                      const SizedBox(height: 14),
-                      OutlinedButton.icon(
-                        onPressed: _loading ? null : _masukTamu,
-                        icon: const Icon(Icons.person_outline, size: 28),
-                        label: const Text('Masuk sebagai Tamu'),
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'Belum punya akun?',
-                            style: TextStyle(fontSize: 16),
-                          ),
-                          TextButton(
-                            onPressed: _loading
-                                ? null
-                                : () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => const RegisterPage(),
-                                    ),
-                                  ),
-                            child: const Text('Daftar'),
-                          ),
-                        ],
                       ),
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton(
+                    onPressed: _loading
+                        ? null
+                        : () {
+                            AuthService.instance.signInAsGuest();
+                            _keBeranda();
+                          },
+                    style: TextButton.styleFrom(foregroundColor: AppTheme.abu),
+                    child: const Text(
+                      'Lewati, masuk sebagai tamu',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
