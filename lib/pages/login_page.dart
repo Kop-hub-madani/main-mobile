@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../models/koperasi.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/google_button.dart';
+import '../widgets/koperasi_picker.dart';
+import '../widgets/picker_field.dart';
 import 'home_page.dart';
 import 'register_page.dart';
 
@@ -23,18 +26,24 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _nikCtrl = TextEditingController();
-  final _koperasiRefCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
 
+  Koperasi? _koperasiTerpilih;
   bool _loadingMasuk = false;
   bool _loadingGoogle = false;
 
   @override
   void dispose() {
     _nikCtrl.dispose();
-    _koperasiRefCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pilihKoperasi(ValueChanged<Koperasi?> onChanged) async {
+    final hasil = await pilihKoperasi(context);
+    if (hasil == null) return;
+    setState(() => _koperasiTerpilih = hasil);
+    onChanged(hasil);
   }
 
   Future<void> _masuk() async {
@@ -44,7 +53,7 @@ class _LoginPageState extends State<LoginPage> {
       await AuthService.instance.login(
         nik: _nikCtrl.text.trim(),
         password: _passwordCtrl.text,
-        koperasiRef: _koperasiRefCtrl.text.trim().toUpperCase(),
+        koperasiRef: _koperasiTerpilih!.koperasiRef,
       );
       if (!mounted) return;
       _keBeranda();
@@ -180,18 +189,17 @@ class _LoginPageState extends State<LoginPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                AuthTextField(
-                  label: 'Kode Koperasi',
-                  hint: 'Contoh: KOP-78408FE6FFA4',
-                  controller: _koperasiRefCtrl,
-                  validator: (v) {
-                    final ref = v?.trim().toUpperCase() ?? '';
-                    if (ref.isEmpty) return 'Kode koperasi tidak boleh kosong';
-                    if (!RegExp(r'^KOP-[A-Z0-9]+$').hasMatch(ref)) {
-                      return 'Format kode koperasi tidak valid';
-                    }
-                    return null;
-                  },
+                FormField<Koperasi>(
+                  validator: (_) => _koperasiTerpilih == null
+                      ? 'Pilih koperasi terlebih dahulu'
+                      : null,
+                  builder: (field) => PickerField(
+                    label: 'Kode Koperasi',
+                    hint: 'Pilih koperasi Anda',
+                    selectedLabel: _koperasiTerpilih?.namaKoperasi,
+                    errorText: field.errorText,
+                    onTap: () => _pilihKoperasi(field.didChange),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(
@@ -289,22 +297,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Center(
-                  child: TextButton(
-                    onPressed: _loading
-                        ? null
-                        : () {
-                            AuthService.instance.signInAsGuest();
-                            _keBeranda();
-                          },
-                    style: TextButton.styleFrom(foregroundColor: AppTheme.abu),
-                    child: const Text(
-                      'Lewati, masuk sebagai tamu',
-                      style: TextStyle(fontSize: 12),
-                    ),
                   ),
                 ),
               ],

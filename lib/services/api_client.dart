@@ -33,10 +33,26 @@ class ApiClient {
     return token.isEmpty ? {} : {'Authorization': 'Bearer $token'};
   }
 
-  Uri _uri(String path) => Uri.parse('${Env.baseUrl}$path');
 
-  Future<Map<String, dynamic>> getJson(String path) async {
-    final response = await http.get(_uri(path), headers: _authHeaders);
+
+
+
+
+
+
+
+  Uri _uri(String path, [Map<String, String>? query]) {
+    final uri = Uri.parse('${Env.baseUrl}$path');
+    return query == null || query.isEmpty
+        ? uri
+        : uri.replace(queryParameters: query);
+  }
+
+  Future<Map<String, dynamic>> getJson(
+    String path, {
+    Map<String, String>? query,
+  }) async {
+    final response = await http.get(_uri(path, query), headers: _authHeaders);
     return _decode(response);
   }
 

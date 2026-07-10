@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../models/koperasi.dart';
+import '../models/wilayah.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/google_button.dart';
+import '../widgets/koperasi_picker.dart';
+import '../widgets/picker_field.dart';
+import '../widgets/wilayah_picker.dart';
 import 'home_page.dart';
 
 /// Halaman Daftar.
@@ -23,12 +28,12 @@ class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _namaCtrl = TextEditingController();
   final _nikCtrl = TextEditingController();
-  final _koperasiRefCtrl = TextEditingController();
-  final _kodeWilayahCtrl = TextEditingController();
   final _pekerjaanCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _konfirmasiCtrl = TextEditingController();
 
+  Koperasi? _koperasiTerpilih;
+  Wilayah? _wilayahTerpilih;
   String _jenisKelamin = 'LAKI-LAKI';
   bool _loadingDaftar = false;
   bool _loadingGoogle = false;
@@ -37,8 +42,6 @@ class _RegisterPageState extends State<RegisterPage> {
   void dispose() {
     _namaCtrl.dispose();
     _nikCtrl.dispose();
-    _koperasiRefCtrl.dispose();
-    _kodeWilayahCtrl.dispose();
     _pekerjaanCtrl.dispose();
     _passwordCtrl.dispose();
     _konfirmasiCtrl.dispose();
@@ -47,16 +50,39 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool get _loading => _loadingDaftar || _loadingGoogle;
 
+  Future<void> _pilihKoperasi(ValueChanged<Koperasi?> onChanged) async {
+    final hasil = await pilihKoperasi(context);
+    if (hasil == null) return;
+    setState(() {
+      _koperasiTerpilih = hasil;
+      // Wilayah sebelumnya milik koperasi lain — reset agar tidak salah kirim.
+      _wilayahTerpilih = null;
+    });
+    onChanged(hasil);
+  }
+
+  Future<void> _pilihWilayah(ValueChanged<Wilayah?> onChanged) async {
+    final koperasi = _koperasiTerpilih;
+    if (koperasi == null) {
+      _tampilkanPesan('Pilih koperasi terlebih dahulu');
+      return;
+    }
+    final hasil = await pilihWilayah(context, koperasi.koperasiRef);
+    if (hasil == null) return;
+    setState(() => _wilayahTerpilih = hasil);
+    onChanged(hasil);
+  }
+
   Future<void> _daftar() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _loadingDaftar = true);
     try {
       await AuthService.instance.signup(
-        koperasiRef: _koperasiRefCtrl.text.trim().toUpperCase(),
+        koperasiRef: _koperasiTerpilih!.koperasiRef,
         nik: _nikCtrl.text.trim(),
         password: _passwordCtrl.text,
         nama: _namaCtrl.text.trim(),
-        kodeWilayah: _kodeWilayahCtrl.text.trim(),
+        kodeWilayah: _wilayahTerpilih!.kodeWilayah,
         jenisKelamin: _jenisKelamin,
         pekerjaan: _pekerjaanCtrl.text.trim(),
       );
@@ -222,27 +248,34 @@ class _RegisterPageState extends State<RegisterPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                AuthTextField(
-                  label: 'Kode Koperasi',
-                  hint: 'Contoh: KOP-78408FE6FFA4',
-                  controller: _koperasiRefCtrl,
-                  validator: (v) {
-                    final ref = v?.trim().toUpperCase() ?? '';
-                    if (ref.isEmpty) return 'Kode koperasi tidak boleh kosong';
-                    if (!RegExp(r'^KOP-[A-Z0-9]+$').hasMatch(ref)) {
-                      return 'Format kode koperasi tidak valid';
-                    }
-                    return null;
-                  },
+                FormField<Koperasi>(
+                  validator: (_) => _koperasiTerpilih == null
+                      ? 'Pilih koperasi terlebih dahulu'
+                      : null,
+                  builder: (field) => PickerField(
+                    label: 'Kode Koperasi',
+                    hint: 'Pilih koperasi Anda',
+                    selectedLabel: _koperasiTerpilih?.namaKoperasi,
+                    errorText: field.errorText,
+                    onTap: () => _pilihKoperasi(field.didChange),
+                  ),
                 ),
                 const SizedBox(height: 16),
-                AuthTextField(
-                  label: 'Kode Wilayah',
-                  hint: 'Contoh: 11.03.04.2026',
-                  controller: _kodeWilayahCtrl,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Kode wilayah tidak boleh kosong'
+                FormField<Wilayah>(
+                  key: ValueKey(_koperasiTerpilih?.koperasiRef),
+                  validator: (_) => _wilayahTerpilih == null
+                      ? 'Pilih wilayah terlebih dahulu'
                       : null,
+                  builder: (field) => PickerField(
+                    label: 'Kode Wilayah',
+                    hint: _koperasiTerpilih == null
+                        ? 'Pilih koperasi dahulu'
+                        : 'Pilih desa/wilayah Anda',
+                    selectedLabel: _wilayahTerpilih?.label,
+                    enabled: _koperasiTerpilih != null,
+                    errorText: field.errorText,
+                    onTap: () => _pilihWilayah(field.didChange),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 const Text(
