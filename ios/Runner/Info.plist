@@ -4,6 +4,14 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Aplikasi memerlukan mikrofon untuk melaporkan setoran dengan suara.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Aplikasi mengubah suara Anda menjadi teks laporan setoran.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Aplikasi memerlukan kamera untuk foto bukti setoran.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Aplikasi memerlukan galeri untuk memilih foto bukti setoran.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

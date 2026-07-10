@@ -1,0 +1,177 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../models/setoran.dart';
+import '../../theme/app_theme.dart';
+import 'success_page.dart';
+
+/// Langkah 3 — Foto bukti.
+/// Layar menampilkan instruksi visual: foto tumpukan barang setoran,
+/// lalu tombol besar "KIRIM KE KOPERASI".
+class CameraPage extends StatefulWidget {
+  const CameraPage({super.key, required this.setoran});
+
+  final Setoran setoran;
+
+  @override
+  State<CameraPage> createState() => _CameraPageState();
+}
+
+class _CameraPageState extends State<CameraPage> {
+  final ImagePicker _picker = ImagePicker();
+
+  XFile? _foto;
+  bool _mengirim = false;
+
+  Future<void> _ambilFoto() async {
+    try {
+      final foto = await _picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 70, // hemat data untuk daerah minim sinyal
+        maxWidth: 1280,
+      );
+      if (foto != null && mounted) {
+        setState(() => _foto = foto);
+      }
+    } catch (_) {
+      // Kamera tidak tersedia (mis. emulator) — tawarkan galeri.
+      if (!mounted) return;
+      final foto = await _picker.pickImage(source: ImageSource.gallery);
+      if (foto != null && mounted) {
+        setState(() => _foto = foto);
+      }
+    }
+  }
+
+  Future<void> _kirim() async {
+    setState(() => _mengirim = true);
+    widget.setoran.fotoPath = _foto?.path;
+
+    // TODO(backend): kirim widget.setoran.toJson() + foto ke server koperasi.
+    // Simulasi pengiriman agar alur demo lengkap.
+    await Future<void>.delayed(const Duration(seconds: 2));
+
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => SuccessPage(setoran: widget.setoran)),
+    );
+    if (!mounted) return;
+    // Selesai — kembalikan setoran ke halaman sebelumnya (menuju Beranda).
+    Navigator.of(context).pop(widget.setoran);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.setoran;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Foto Bukti')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              Text(
+                '📸 Foto tumpukan ${s.barang} Anda',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Supaya koperasi bisa memeriksa ${s.jumlah} ${s.satuan} ${s.barang}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16, color: AppTheme.abu),
+              ),
+              const SizedBox(height: 20),
+
+              // Area foto: instruksi visual atau hasil foto
+              Expanded(
+                child: GestureDetector(
+                  onTap: _mengirim ? null : _ambilFoto,
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: AppTheme.hijauMuda,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: AppTheme.hijau,
+                        width: 2,
+                        strokeAlign: BorderSide.strokeAlignInside,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _foto != null
+                        ? (kIsWeb
+                              ? Image.network(_foto!.path, fit: BoxFit.cover)
+                              : Image.file(
+                                  File(_foto!.path),
+                                  fit: BoxFit.cover,
+                                ))
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                s.emoji,
+                                style: const TextStyle(fontSize: 72),
+                              ),
+                              const SizedBox(height: 12),
+                              const Icon(
+                                Icons.photo_camera,
+                                size: 64,
+                                color: AppTheme.hijau,
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'Tekan di sini\nuntuk membuka kamera',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: AppTheme.hijau,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              if (_foto != null && !_mengirim)
+                TextButton.icon(
+                  onPressed: _ambilFoto,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Foto Ulang'),
+                ),
+
+              // Tombol kirim — aktif setelah ada foto
+              ElevatedButton.icon(
+                onPressed: (_foto != null && !_mengirim) ? _kirim : null,
+                icon: _mengirim
+                    ? const SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send, size: 30),
+                label: Text(_mengirim ? 'MENGIRIM...' : 'KIRIM KE KOPERASI'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
