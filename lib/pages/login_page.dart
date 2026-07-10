@@ -128,7 +128,11 @@ class _LoginPageState extends State<LoginPage> {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: const Text('🐔', style: TextStyle(fontSize: 22)),
+                      child: const Icon(
+                        Icons.agriculture_rounded,
+                        color: AppTheme.merahAuth,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     const Text(
@@ -199,6 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                   onPressed: _loading ? null : _masukEmail,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.merahAuth,
+                    elevation: 0,
                   ),
                   child: _loadingEmail
                       ? const SizedBox(

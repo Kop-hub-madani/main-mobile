@@ -27,6 +27,28 @@ class KoperasiDesaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const LoginPage(),
+      builder: (context, child) {
+        return Container(
+          color: const Color(0xFFF8F9FA), // Latar belakang abu-abu sangat lembut di luar frame desktop
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: Container(
+                decoration: const BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: child!,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

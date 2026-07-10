@@ -86,7 +86,7 @@ class _SuccessPageState extends State<SuccessPage>
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Sedang diproses koperasi ✅',
+                  'Sedang diproses koperasi',
                   style: TextStyle(fontSize: 13, color: Colors.white70),
                 ),
 

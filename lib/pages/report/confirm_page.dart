@@ -27,118 +27,165 @@ class ConfirmPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Periksa Setoran')),
+      backgroundColor: AppTheme.krem,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const SizedBox(height: 8),
-              const Text(
-                'Apakah sudah benar?',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-              ),
-              const Spacer(),
-
-              // Kartu hasil — sangat visual: emoji besar + angka besar
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 28),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppTheme.hijau, width: 2),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x1A000000), blurRadius: 14),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Text(setoran.emoji, style: const TextStyle(fontSize: 72)),
-                    const SizedBox(height: 10),
-                    Text(
-                      '${setoran.jumlah}',
-                      style: const TextStyle(
-                        fontSize: 52,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.hijau,
-                        height: 1,
-                      ),
-                    ),
-                    Text(
-                      '${setoran.satuan} ${setoran.barang}'.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
+        child: Column(
+          children: [
+            // Curved Header styled identical to Home page header but in red
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 16, 24, 24),
+              decoration: const BoxDecoration(
+                color: AppTheme.merah,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(28),
                 ),
               ),
-
-              const SizedBox(height: 16),
-
-              // Hasil NLP -> JSON (transparansi data yang dikirim)
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(
-                      Icons.receipt_long_outlined,
-                      size: 16,
-                      color: AppTheme.abu,
-                    ),
-                    SizedBox(width: 6),
-                    Text(
-                      'Data (JSON)',
-                      style: TextStyle(fontSize: 12, color: AppTheme.abu),
-                    ),
-                  ],
-                ),
+              child: Row(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF263238),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      const JsonEncoder.withIndent(
-                        '  ',
-                      ).convert(setoran.toJson()),
-                      style: const TextStyle(
-                        color: Color(0xFFA5D6A7),
-                        fontSize: 12,
-                        fontFamily: 'monospace',
-                      ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text(
+                          'Periksa Setoran',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'Konfirmasi detail data Anda',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-
-              const Spacer(),
-
-              // Dua tombol: benar / ulangi
-              ElevatedButton.icon(
-                onPressed: () => _lanjut(context),
-                icon: const Icon(Icons.check_circle, size: 22),
-                label: const Text('BENAR, LANJUT'),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(context).pop(),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.kuning,
-                  side: const BorderSide(color: AppTheme.kuning, width: 1.5),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Apakah sudah benar?',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 24),
+                    // Kartu hasil — sangat visual: ikon besar + angka besar (tanpa emoji)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: AppTheme.hijau, width: 2),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            setoran.emoji,
+                            style: const TextStyle(fontSize: 72),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            '${setoran.jumlah}',
+                            style: const TextStyle(
+                              fontSize: 52,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.hijau,
+                              height: 1,
+                            ),
+                          ),
+                          Text(
+                            '${setoran.satuan} ${setoran.barang}'.toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Hasil NLP -> JSON (transparansi data yang dikirim)
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 16,
+                            color: AppTheme.abu,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Data (JSON)',
+                            style: TextStyle(fontSize: 12, color: AppTheme.abu),
+                          ),
+                        ],
+                      ),
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF263238),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            const JsonEncoder.withIndent(
+                              '  ',
+                            ).convert(setoran.toJson()),
+                            style: const TextStyle(
+                              color: Color(0xFFA5D6A7),
+                              fontSize: 12,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    // Dua tombol: benar / ulangi
+                    ElevatedButton.icon(
+                      onPressed: () => _lanjut(context),
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                      ),
+                      icon: const Icon(Icons.check_circle, size: 22),
+                      label: const Text('BENAR, LANJUT'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.kuning,
+                        side: const BorderSide(color: AppTheme.kuning, width: 1.5),
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      icon: const Icon(Icons.replay, size: 20),
+                      label: const Text('ULANGI BICARA'),
+                    ),
+                  ],
                 ),
-                icon: const Icon(Icons.replay, size: 20),
-                label: const Text('ULANGI BICARA'),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

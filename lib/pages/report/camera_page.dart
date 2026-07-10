@@ -68,121 +68,173 @@ class _CameraPageState extends State<CameraPage> {
     final s = widget.setoran;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Foto Bukti')),
+      backgroundColor: AppTheme.krem,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+        child: Column(
+          children: [
+            // Curved Header styled identical to Home page header but in red
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 16, 24, 24),
+              decoration: const BoxDecoration(
+                color: AppTheme.hijau, // Red under new theme
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(28),
+                ),
+              ),
+              child: Row(
                 children: [
-                  const Icon(
-                    Icons.photo_camera_outlined,
-                    size: 20,
-                    color: Colors.black87,
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
                   ),
                   const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'Foto tumpukan ${s.barang} Anda',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text(
+                          'Foto Bukti',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'Ambil foto bukti setoran Anda',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Supaya koperasi bisa memeriksa ${s.jumlah} ${s.satuan} ${s.barang}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: AppTheme.abu),
-              ),
-              const SizedBox(height: 18),
+            ),
 
-              // Area foto: instruksi visual atau hasil foto
-              Expanded(
-                child: GestureDetector(
-                  onTap: _mengirim ? null : _ambilFoto,
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppTheme.hijauMuda,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: AppTheme.hijau,
-                        width: 2,
-                        strokeAlign: BorderSide.strokeAlignInside,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.photo_camera_outlined,
+                          size: 20,
+                          color: Colors.black87,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Foto tumpukan ${s.barang} Anda',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Supaya koperasi bisa memeriksa ${s.jumlah} ${s.satuan} ${s.barang}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 13, color: AppTheme.abu),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Area foto: instruksi visual atau hasil foto
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: _mengirim ? null : _ambilFoto,
+                        child: Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: AppTheme.hijauMuda,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: AppTheme.hijau,
+                              width: 2,
+                              strokeAlign: BorderSide.strokeAlignInside,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: _foto != null
+                              ? (kIsWeb
+                                    ? Image.network(_foto!.path, fit: BoxFit.cover)
+                                    : Image.file(
+                                        File(_foto!.path),
+                                        fit: BoxFit.cover,
+                                      ))
+                              : Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      s.emoji,
+                                      style: const TextStyle(fontSize: 60),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    const Icon(
+                                      Icons.photo_camera,
+                                      size: 52,
+                                      color: AppTheme.hijau,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    const Text(
+                                      'Tekan di sini\nuntuk membuka kamera',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppTheme.hijau,
+                                        fontWeight: FontWeight.w600,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
                       ),
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: _foto != null
-                        ? (kIsWeb
-                              ? Image.network(_foto!.path, fit: BoxFit.cover)
-                              : Image.file(
-                                  File(_foto!.path),
-                                  fit: BoxFit.cover,
-                                ))
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                s.emoji,
-                                style: const TextStyle(fontSize: 60),
+
+                    const SizedBox(height: 16),
+
+                    if (_foto != null && !_mengirim)
+                      TextButton.icon(
+                        onPressed: _ambilFoto,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Foto Ulang'),
+                      ),
+
+                    // Tombol kirim — aktif setelah ada foto
+                    ElevatedButton.icon(
+                      onPressed: (_foto != null && !_mengirim) ? _kirim : null,
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                      ),
+                      icon: _mengirim
+                          ? const SizedBox(
+                              width: 26,
+                              height: 26,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3,
+                                color: Colors.white,
                               ),
-                              const SizedBox(height: 10),
-                              const Icon(
-                                Icons.photo_camera,
-                                size: 52,
-                                color: AppTheme.hijau,
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'Tekan di sini\nuntuk membuka kamera',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppTheme.hijau,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
+                            )
+                          : const Icon(Icons.send, size: 30),
+                      label: Text(_mengirim ? 'MENGIRIM...' : 'KIRIM KE KOPERASI'),
+                    ),
+                  ],
                 ),
               ),
-
-              const SizedBox(height: 16),
-
-              if (_foto != null && !_mengirim)
-                TextButton.icon(
-                  onPressed: _ambilFoto,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Foto Ulang'),
-                ),
-
-              // Tombol kirim — aktif setelah ada foto
-              ElevatedButton.icon(
-                onPressed: (_foto != null && !_mengirim) ? _kirim : null,
-                icon: _mengirim
-                    ? const SizedBox(
-                        width: 26,
-                        height: 26,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.send, size: 30),
-                label: Text(_mengirim ? 'MENGIRIM...' : 'KIRIM KE KOPERASI'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -6,7 +6,6 @@ import '../models/setoran.dart';
 ///
 /// Berjalan sepenuhnya offline sehingga tetap bekerja di daerah minim sinyal.
 class NlpParser {
-
   NlpParser._();
 
   /// Angka dalam kata bahasa Indonesia yang sering diucapkan.

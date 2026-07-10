@@ -15,9 +15,9 @@ class AppTheme {
 
   static const String fontFamily = 'Poppins';
 
-  // Warna utama — dipakai di Beranda & alur Lapor Setoran
-  static const Color hijau = Color(0xFF2E7D32); // hijau koperasi
-  static const Color hijauMuda = Color(0xFFE8F5E9);
+  // Warna utama — diubah menjadi merah untuk menyatukan tema
+  static const Color hijau = Color(0xFFD32F2F); // merah koperasi
+  static const Color hijauMuda = Color(0xFFFFEBEE); // merah koperasi muda
   static const Color kuning = Color(0xFFF9A825); // aksen telur/panen
   static const Color krem = Color(0xFFFFFDF6); // latar lembut
   static const Color merah = Color(0xFFC62828);

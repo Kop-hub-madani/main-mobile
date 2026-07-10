@@ -2,11 +2,17 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 /// Pengguna yang sedang masuk.
 class AppUser {
-  const AppUser({required this.nama, required this.email, this.fotoUrl});
+  const AppUser({
+    required this.nama,
+    required this.email,
+    this.fotoUrl,
+    this.koperasi = 'KUD Tani Makmur',
+  });
 
   final String nama;
   final String email;
   final String? fotoUrl;
+  final String koperasi;
 }
 
 /// Dilempar saat email/password tidak valid.

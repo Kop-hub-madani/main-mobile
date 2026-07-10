@@ -122,7 +122,11 @@ class _RegisterPageState extends State<RegisterPage> {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: const Text('🐔', style: TextStyle(fontSize: 20)),
+                      child: const Icon(
+                        Icons.agriculture_rounded,
+                        color: AppTheme.merahAuth,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     const Text(
@@ -202,6 +206,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   onPressed: _loading ? null : _daftarEmail,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.merahAuth,
+                    elevation: 0,
                   ),
                   child: _loadingEmail
                       ? const SizedBox(
