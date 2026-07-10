@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../models/setoran.dart';
+import '../../models/setoran_api.dart';
+import '../../services/setoran_service.dart';
 import '../../theme/app_theme.dart';
 import 'success_page.dart';
 
@@ -47,12 +49,48 @@ class _CameraPageState extends State<CameraPage> {
   }
 
   Future<void> _kirim() async {
-    setState(() => _mengirim = true);
-    widget.setoran.fotoPath = _foto?.path;
+    final foto = _foto;
+    if (foto == null) return;
 
-    // TODO(backend): kirim widget.setoran.toJson() + foto ke server koperasi.
-    // Simulasi pengiriman agar alur demo lengkap.
-    await Future<void>.delayed(const Duration(seconds: 2));
+    setState(() => _mengirim = true);
+    widget.setoran.fotoPath = foto.path;
+
+    // Data yang sama seperti yang dikirim/diterima dari `/setoran/voice`.
+    // Bila setoran ini diproses secara offline (tanpa API), susun sendiri
+    // dari data lokal supaya submit tetap punya bentuk "parsed" yang benar.
+    final parsed =
+        widget.setoran.parsed ??
+        ParsedSetoran(
+          komoditas: widget.setoran.barang,
+          jumlah: widget.setoran.jumlah,
+          satuan: widget.setoran.satuan,
+          intent: 'setoran',
+          confidence: 1.0,
+          transcript:
+              '${widget.setoran.jumlah} ${widget.setoran.satuan} ${widget.setoran.barang}',
+        );
+
+    try {
+      final bytes = await foto.readAsBytes();
+      final verification = await SetoranService.instance.verify(
+        imageBytes: bytes,
+        imageName: foto.name,
+        komoditas: parsed.komoditas,
+        jumlahKlaim: parsed.jumlah,
+        satuan: parsed.satuan,
+      );
+      await SetoranService.instance.submit(
+        parsed: parsed,
+        verification: verification,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _mengirim = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengirim ke koperasi: $e')),
+      );
+      return;
+    }
 
     if (!mounted) return;
     await Navigator.of(context).push(

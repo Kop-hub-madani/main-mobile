@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'pages/login_page.dart';
+import 'config/env.dart';
+import 'pages/splash_page.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Env.load();
   runApp(const KoperasiDesaApp());
 }
 
@@ -26,7 +29,7 @@ class KoperasiDesaApp extends StatelessWidget {
       title: 'Koperasi Desa',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const LoginPage(),
+      home: const SplashPage(),
       builder: (context, child) {
         return Container(
           color: const Color(0xFFF8F9FA), // Latar belakang abu-abu sangat lembut di luar frame desktop

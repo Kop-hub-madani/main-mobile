@@ -4,6 +4,9 @@
 *.pyc
 *.swp
 .DS_Store
+
+# Konfigurasi lokal (base URL & token API) — lihat .env.example
+.env
 .atom/
 .build/
 .buildlog/

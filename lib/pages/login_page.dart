@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_text_field.dart';
@@ -9,7 +10,9 @@ import 'register_page.dart';
 
 /// Halaman Masuk.
 ///
-/// Mendukung Email & Password serta Google Sign-In (base warna merah).
+/// Masuk dengan NIK + Kode Koperasi + Password (API Kop-Hub Madani).
+/// Google Sign-In & mode tamu tetap ada sebagai jalur demo lokal, belum
+/// terhubung ke backend (backend hanya mendukung NIK+koperasi+password).
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -19,33 +22,38 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController();
+  final _nikCtrl = TextEditingController();
+  final _koperasiRefCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
 
-  bool _loadingEmail = false;
+  bool _loadingMasuk = false;
   bool _loadingGoogle = false;
 
   @override
   void dispose() {
-    _emailCtrl.dispose();
+    _nikCtrl.dispose();
+    _koperasiRefCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _masukEmail() async {
+  Future<void> _masuk() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _loadingEmail = true);
+    setState(() => _loadingMasuk = true);
     try {
-      await AuthService.instance.signInWithEmail(
-        email: _emailCtrl.text,
+      await AuthService.instance.login(
+        nik: _nikCtrl.text.trim(),
         password: _passwordCtrl.text,
+        koperasiRef: _koperasiRefCtrl.text.trim().toUpperCase(),
       );
       if (!mounted) return;
       _keBeranda();
-    } on AuthException catch (e) {
-      _tampilkanPesan(e.pesan);
+    } on ApiException catch (e) {
+      _tampilkanPesan(e.message);
+    } catch (_) {
+      _tampilkanPesan('Tidak bisa terhubung ke server. Periksa koneksi Anda.');
     } finally {
-      if (mounted) setState(() => _loadingEmail = false);
+      if (mounted) setState(() => _loadingMasuk = false);
     }
   }
 
@@ -60,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       _tampilkanPesan(
-        'Google Sign-In belum dikonfigurasi. Gunakan Email/Password atau '
+        'Google Sign-In belum dikonfigurasi. Gunakan NIK/Password atau '
         'daftar dulu untuk mencoba.',
       );
     } finally {
@@ -103,7 +111,7 @@ class _LoginPageState extends State<LoginPage> {
     ).pushReplacement(MaterialPageRoute(builder: (_) => const HomePage()));
   }
 
-  bool get _loading => _loadingEmail || _loadingGoogle;
+  bool get _loading => _loadingMasuk || _loadingGoogle;
 
   @override
   Widget build(BuildContext context) {
@@ -158,15 +166,30 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 28),
 
                 AuthTextField(
-                  label: 'Email',
-                  hint: 'Masukan email anda',
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
+                  label: 'NIK',
+                  hint: '16 digit sesuai KTP',
+                  controller: _nikCtrl,
+                  keyboardType: TextInputType.number,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Email tidak boleh kosong';
+                    final nik = v?.trim() ?? '';
+                    if (nik.isEmpty) return 'NIK tidak boleh kosong';
+                    if (!RegExp(r'^\d{16}$').hasMatch(nik)) {
+                      return 'NIK harus 16 digit angka';
                     }
-                    if (!v.contains('@')) return 'Format email tidak valid';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                AuthTextField(
+                  label: 'Kode Koperasi',
+                  hint: 'Contoh: KOP-78408FE6FFA4',
+                  controller: _koperasiRefCtrl,
+                  validator: (v) {
+                    final ref = v?.trim().toUpperCase() ?? '';
+                    if (ref.isEmpty) return 'Kode koperasi tidak boleh kosong';
+                    if (!RegExp(r'^KOP-[A-Z0-9]+$').hasMatch(ref)) {
+                      return 'Format kode koperasi tidak valid';
+                    }
                     return null;
                   },
                 ),
@@ -200,12 +223,12 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 24),
 
                 ElevatedButton(
-                  onPressed: _loading ? null : _masukEmail,
+                  onPressed: _loading ? null : _masuk,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.merahAuth,
                     elevation: 0,
                   ),
-                  child: _loadingEmail
+                  child: _loadingMasuk
                       ? const SizedBox(
                           width: 22,
                           height: 22,

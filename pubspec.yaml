@@ -41,6 +41,12 @@ dependencies:
   speech_to_text: ^7.0.0
   # Kamera untuk foto bukti setoran
   image_picker: ^1.1.2
+  # Panggilan API ke backend Kop-Hub Madani (setoran/voice, verify, submit)
+  http: ^1.2.2
+  # Konfigurasi base URL & token dari file .env agar mudah diganti
+  flutter_dotenv: ^5.2.1
+  # Simpan token JWT dengan aman agar sesi login bertahan antar-buka aplikasi
+  flutter_secure_storage: ^9.2.2
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +72,7 @@ flutter:
 
   assets:
     - assets/google-logo.png
+    - .env
 
   # To add assets to your application, add an assets section, like this:
   # assets:

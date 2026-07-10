@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'setoran_api.dart';
+
 /// Data setoran hasil dari input suara peternak.
 class Setoran {
   Setoran({
@@ -7,12 +9,26 @@ class Setoran {
     required this.barang,
     required this.waktu,
     this.fotoPath,
+    this.parsed,
   });
+
+  /// Buat [Setoran] dari hasil `POST /api/v1/setoran/voice`, menyimpan
+  /// [parsed] apa adanya agar bisa dikirim kembali saat submit.
+  factory Setoran.fromParsed(ParsedSetoran parsed) => Setoran(
+    jumlah: parsed.jumlah,
+    barang: parsed.komoditas,
+    waktu: DateTime.now(),
+    parsed: parsed,
+  );
 
   final int jumlah;
   final String barang; // contoh: telur, ayam, susu
   final DateTime waktu;
   String? fotoPath;
+
+  /// Hasil mentah dari backend NLP (bila berasal dari API, bukan parser
+  /// lokal offline) — dipakai lagi saat `POST /setoran/submit`.
+  ParsedSetoran? parsed;
 
   /// Icon sebagai penanda visual yang bersih dan modern (tanpa emoji).
   IconData get iconData => _iconBarang[barang] ?? Icons.inventory_2_rounded;
@@ -20,8 +36,9 @@ class Setoran {
   /// Emoji besar sebagai penanda visual untuk pengguna.
   String get emoji => _emojiBarang[barang] ?? '📦';
 
-  /// Satuan yang umum dipakai untuk barang tersebut.
-  String get satuan => _satuanBarang[barang] ?? 'buah';
+  /// Satuan yang umum dipakai untuk barang tersebut — pakai hasil API
+  /// bila tersedia, jatuh ke tabel lokal bila diproses secara offline.
+  String get satuan => parsed?.satuan ?? _satuanBarang[barang] ?? 'buah';
 
   Map<String, dynamic> toJson() => {
     'jumlah': jumlah,

@@ -160,29 +160,38 @@ class ConfirmPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 32),
-                    // Dua tombol: benar / ulangi
-                    ElevatedButton.icon(
-                      onPressed: () => _lanjut(context),
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                      ),
-                      icon: const Icon(Icons.check_circle, size: 22),
-                      label: const Text('BENAR, LANJUT'),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.kuning,
-                        side: const BorderSide(color: AppTheme.kuning, width: 1.5),
-                        minimumSize: const Size.fromHeight(52),
-                      ),
-                      icon: const Icon(Icons.replay, size: 20),
-                      label: const Text('ULANGI BICARA'),
-                    ),
                   ],
                 ),
+              ),
+            ),
+
+            // Static Action Buttons (Docked at the Bottom)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Dua tombol: benar / ulangi
+                  ElevatedButton.icon(
+                    onPressed: () => _lanjut(context),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                    ),
+                    icon: const Icon(Icons.check_circle, size: 22),
+                    label: const Text('BENAR, LANJUT'),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.kuning,
+                      side: const BorderSide(color: AppTheme.kuning, width: 1.5),
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    icon: const Icon(Icons.replay, size: 20),
+                    label: const Text('ULANGI BICARA'),
+                  ),
+                ],
               ),
             ),
           ],

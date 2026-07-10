@@ -290,68 +290,81 @@ class _HomePageState extends State<HomePage> {
                       BoxShadow(color: Color(0x14000000), blurRadius: 16, spreadRadius: 2),
                     ],
                   ),
-                  child: Column(
-                    children: [
-                      // Handle bar kecil untuk visual indikator swipe up
-                      const SizedBox(height: 10),
-                      Container(
-                        width: 44,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      // Judul Riwayat
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 22),
-                        child: Row(
-                          children: const [
-                            Icon(
-                              Icons.assignment_outlined,
-                              size: 18,
-                              color: Colors.black87,
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Riwayat Setoran',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                  child: CustomScrollView(
+                    controller: scrollController,
+                    slivers: [
+                      // Handle bar & Judul
+                      SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 10),
+                            Center(
+                              child: Container(
+                                width: 44,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade300,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
                             ),
+                            const SizedBox(height: 14),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 22),
+                              child: Row(
+                                children: const [
+                                  Icon(
+                                    Icons.assignment_outlined,
+                                    size: 18,
+                                    color: Colors.black87,
+                                  ),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'Riwayat Setoran',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      // Daftar Riwayat
-                      Expanded(
-                        child: _riwayat.isEmpty
-                            ? Center(
-                                child: SingleChildScrollView(
-                                  controller: scrollController,
-                                  child: const Text(
-                                    'Belum ada setoran.\nTekan tombol Lapor Setoran di atas!',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: AppTheme.abu,
-                                      height: 1.5,
-                                    ),
+
+                      // Daftar Riwayat atau Halaman Kosong
+                      _riwayat.isEmpty
+                          ? const SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Center(
+                                child: Text(
+                                  'Belum ada setoran.\nTekan tombol Lapor Setoran di atas!',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppTheme.abu,
+                                    height: 1.5,
                                   ),
                                 ),
-                              )
-                            : ListView.separated(
-                                controller: scrollController,
-                                padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
-                                itemCount: _riwayat.length,
-                                separatorBuilder: (_, unused) =>
-                                    const SizedBox(height: 10),
-                                itemBuilder: (_, i) =>
-                                    _KartuRiwayat(setoran: _riwayat[i]),
                               ),
-                      ),
+                            )
+                          : SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+                              sliver: SliverList(
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, i) {
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: _KartuRiwayat(setoran: _riwayat[i]),
+                                    );
+                                  },
+                                  childCount: _riwayat.length,
+                                ),
+                              ),
+                            ),
                     ],
                   ),
                 );

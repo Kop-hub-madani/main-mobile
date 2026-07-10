@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_text_field.dart';
@@ -8,8 +9,9 @@ import 'home_page.dart';
 
 /// Halaman Daftar.
 ///
-/// Mendukung pendaftaran dengan Nama/Email/Password serta Google Sign-In
-/// (base warna merah, mengikuti gaya halaman Masuk).
+/// Daftar anggota baru dengan NIK + Kode Koperasi + Password, mengikuti
+/// `POST /api/v1/auth/signup` (Kop-Hub Madani). Google Sign-In tetap ada
+/// sebagai jalur demo lokal, belum terhubung ke backend.
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -20,39 +22,52 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _namaCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
+  final _nikCtrl = TextEditingController();
+  final _koperasiRefCtrl = TextEditingController();
+  final _kodeWilayahCtrl = TextEditingController();
+  final _pekerjaanCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _konfirmasiCtrl = TextEditingController();
 
-  bool _loadingEmail = false;
+  String _jenisKelamin = 'LAKI-LAKI';
+  bool _loadingDaftar = false;
   bool _loadingGoogle = false;
 
   @override
   void dispose() {
     _namaCtrl.dispose();
-    _emailCtrl.dispose();
+    _nikCtrl.dispose();
+    _koperasiRefCtrl.dispose();
+    _kodeWilayahCtrl.dispose();
+    _pekerjaanCtrl.dispose();
     _passwordCtrl.dispose();
     _konfirmasiCtrl.dispose();
     super.dispose();
   }
 
-  bool get _loading => _loadingEmail || _loadingGoogle;
+  bool get _loading => _loadingDaftar || _loadingGoogle;
 
-  Future<void> _daftarEmail() async {
+  Future<void> _daftar() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _loadingEmail = true);
+    setState(() => _loadingDaftar = true);
     try {
-      await AuthService.instance.registerWithEmail(
-        nama: _namaCtrl.text,
-        email: _emailCtrl.text,
+      await AuthService.instance.signup(
+        koperasiRef: _koperasiRefCtrl.text.trim().toUpperCase(),
+        nik: _nikCtrl.text.trim(),
         password: _passwordCtrl.text,
+        nama: _namaCtrl.text.trim(),
+        kodeWilayah: _kodeWilayahCtrl.text.trim(),
+        jenisKelamin: _jenisKelamin,
+        pekerjaan: _pekerjaanCtrl.text.trim(),
       );
       if (!mounted) return;
       _keBeranda();
-    } on AuthException catch (e) {
-      _tampilkanPesan(e.pesan);
+    } on ApiException catch (e) {
+      _tampilkanPesan(e.message);
+    } catch (_) {
+      _tampilkanPesan('Tidak bisa terhubung ke server. Periksa koneksi Anda.');
     } finally {
-      if (mounted) setState(() => _loadingEmail = false);
+      if (mounted) setState(() => _loadingDaftar = false);
     }
   }
 
@@ -86,6 +101,35 @@ class _RegisterPageState extends State<RegisterPage> {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const HomePage()),
       (route) => false,
+    );
+  }
+
+  Widget _pilihanJenisKelamin(String nilai, String label) {
+    final terpilih = _jenisKelamin == nilai;
+    return Expanded(
+      child: GestureDetector(
+        onTap: _loading ? null : () => setState(() => _jenisKelamin = nilai),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: terpilih ? AppTheme.merahAuth : Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: terpilih ? AppTheme.merahAuth : const Color(0xFFE0E0E0),
+              width: 1.5,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: terpilih ? Colors.white : Colors.black87,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -155,23 +199,69 @@ class _RegisterPageState extends State<RegisterPage> {
                   label: 'Nama Lengkap',
                   hint: 'Masukan nama anda',
                   controller: _namaCtrl,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Nama tidak boleh kosong'
-                      : null,
+                  validator: (v) {
+                    final nama = v?.trim() ?? '';
+                    if (nama.isEmpty) return 'Nama tidak boleh kosong';
+                    if (nama.length < 2) return 'Nama terlalu pendek';
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(
-                  label: 'Email',
-                  hint: 'Masukan email anda',
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
+                  label: 'NIK',
+                  hint: '16 digit sesuai KTP',
+                  controller: _nikCtrl,
+                  keyboardType: TextInputType.number,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Email tidak boleh kosong';
+                    final nik = v?.trim() ?? '';
+                    if (nik.isEmpty) return 'NIK tidak boleh kosong';
+                    if (!RegExp(r'^\d{16}$').hasMatch(nik)) {
+                      return 'NIK harus 16 digit angka';
                     }
-                    if (!v.contains('@')) return 'Format email tidak valid';
                     return null;
                   },
+                ),
+                const SizedBox(height: 16),
+                AuthTextField(
+                  label: 'Kode Koperasi',
+                  hint: 'Contoh: KOP-78408FE6FFA4',
+                  controller: _koperasiRefCtrl,
+                  validator: (v) {
+                    final ref = v?.trim().toUpperCase() ?? '';
+                    if (ref.isEmpty) return 'Kode koperasi tidak boleh kosong';
+                    if (!RegExp(r'^KOP-[A-Z0-9]+$').hasMatch(ref)) {
+                      return 'Format kode koperasi tidak valid';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                AuthTextField(
+                  label: 'Kode Wilayah',
+                  hint: 'Contoh: 11.03.04.2026',
+                  controller: _kodeWilayahCtrl,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Kode wilayah tidak boleh kosong'
+                      : null,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Jenis Kelamin',
+                  style: TextStyle(fontSize: 13, color: AppTheme.abu),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    _pilihanJenisKelamin('LAKI-LAKI', 'Laki-laki'),
+                    const SizedBox(width: 12),
+                    _pilihanJenisKelamin('PEREMPUAN', 'Perempuan'),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                AuthTextField(
+                  label: 'Pekerjaan',
+                  hint: 'Contoh: Petani',
+                  controller: _pekerjaanCtrl,
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(
@@ -183,7 +273,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     if (v == null || v.isEmpty) {
                       return 'Password tidak boleh kosong';
                     }
-                    if (v.length < 6) return 'Minimal 6 karakter';
+                    if (v.length < 8) return 'Minimal 8 karakter';
                     return null;
                   },
                 ),
@@ -203,12 +293,12 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 24),
 
                 ElevatedButton(
-                  onPressed: _loading ? null : _daftarEmail,
+                  onPressed: _loading ? null : _daftar,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.merahAuth,
                     elevation: 0,
                   ),
-                  child: _loadingEmail
+                  child: _loadingDaftar
                       ? const SizedBox(
                           width: 22,
                           height: 22,

@@ -177,147 +177,192 @@ class _SettingsPageState extends State<SettingsPage> {
 
     return Scaffold(
       backgroundColor: AppTheme.krem,
-      appBar: AppBar(
-        title: const Text('Pengaturan'),
-        elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        iconTheme: const IconThemeData(color: Colors.black87),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Kartu Profil Pengguna
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFEEEEEE)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Curved Header styled identical to other pages
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 16, 24, 24),
+              decoration: const BoxDecoration(
+                color: AppTheme.hijau, // Red under the new theme
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(28),
                 ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: AppTheme.hijauMuda,
-                      backgroundImage: user?.fotoUrl != null
-                          ? NetworkImage(user!.fotoUrl!)
-                          : null,
-                      child: user?.fotoUrl == null
-                          ? const Icon(
-                              Icons.person_rounded,
-                              size: 28,
-                              color: AppTheme.hijau,
-                            )
-                          : null,
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text(
+                          'Pengaturan',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'Kelola akun dan aplikasi Anda',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user?.nama ?? 'Anggota Koperasi',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.black87,
+                  ),
+                ],
+              ),
+            ),
+
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Kartu Profil Pengguna
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFFEEEEEE)),
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 28,
+                              backgroundColor: AppTheme.hijauMuda,
+                              backgroundImage: user?.fotoUrl != null
+                                  ? NetworkImage(user!.fotoUrl!)
+                                  : null,
+                              child: user?.fotoUrl == null
+                                  ? const Icon(
+                                      Icons.person_rounded,
+                                      size: 28,
+                                      color: AppTheme.hijau,
+                                    )
+                                  : null,
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            user?.email ?? 'tamu@koperasi.desa',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.abu,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.hijauMuda,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              user?.koperasi ?? 'KUD Tani Makmur',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.hijau,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    user?.nama ?? 'Anggota Koperasi',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    user?.nik != null
+                                        ? 'NIK: ${user!.nik}'
+                                        : (user?.email ?? 'tamu@koperasi.desa'),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.abu,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.hijauMuda,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      user?.koperasi ?? 'KUD Tani Makmur',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.hijau,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Umum',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.abu,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Menu Bahasa
+                      _buildMenuItem(
+                        icon: Icons.language_rounded,
+                        iconColor: Colors.blue,
+                        bgColor: const Color(0xFFE3F2FD),
+                        title: 'Bahasa',
+                        subtitle: _selectedLanguage,
+                        onTap: _showLanguageSelector,
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Menu Info Versi
+                      _buildMenuItem(
+                        icon: Icons.info_outline_rounded,
+                        iconColor: Colors.grey,
+                        bgColor: const Color(0xFFF5F5F5),
+                        title: 'Versi Aplikasi',
+                        subtitle: 'v1.0.0',
+                        onTap: () {},
+                        showArrow: false,
+                      ),
+
+                      const SizedBox(height: 32),
+                      const Text(
+                        'Akun',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.abu,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Menu Keluar Akun
+                      _buildMenuItem(
+                        icon: Icons.logout_rounded,
+                        iconColor: AppTheme.merah,
+                        bgColor: const Color(0xFFFFEBEE),
+                        title: 'Keluar dari Akun',
+                        subtitle: 'Logout dari aplikasi Koperasi Desa',
+                        onTap: _keluar,
+                        titleColor: AppTheme.merah,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text(
-                'Umum',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.abu,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Menu Bahasa
-              _buildMenuItem(
-                icon: Icons.language_rounded,
-                iconColor: Colors.blue,
-                bgColor: const Color(0xFFE3F2FD),
-                title: 'Bahasa',
-                subtitle: _selectedLanguage,
-                onTap: _showLanguageSelector,
-              ),
-              const SizedBox(height: 12),
-
-              // Menu Info Versi
-              _buildMenuItem(
-                icon: Icons.info_outline_rounded,
-                iconColor: Colors.grey,
-                bgColor: const Color(0xFFF5F5F5),
-                title: 'Versi Aplikasi',
-                subtitle: 'v1.0.0',
-                onTap: () {},
-                showArrow: false,
-              ),
-
-              const SizedBox(height: 32),
-              const Text(
-                'Akun',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.abu,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Menu Keluar Akun
-              _buildMenuItem(
-                icon: Icons.logout_rounded,
-                iconColor: AppTheme.merah,
-                bgColor: const Color(0xFFFFEBEE),
-                title: 'Keluar dari Akun',
-                subtitle: 'Logout dari aplikasi Koperasi Desa',
-                onTap: _keluar,
-                titleColor: AppTheme.merah,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../models/setoran.dart';
 import '../../services/nlp_parser.dart';
+import '../../services/setoran_service.dart';
 import '../../theme/app_theme.dart';
 import 'confirm_page.dart';
 
@@ -27,6 +31,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
   double _levelSuara = 0;
   String _teksUcapan = '';
   String? _pesanGagal;
+  Timer? _volumeTimer;
 
   late final AnimationController _pulse;
 
@@ -47,7 +52,13 @@ class _VoiceInputPageState extends State<VoiceInputPage>
       _speechTersedia = await _speech.initialize(
         onStatus: (status) {
           if (status == 'notListening' || status == 'done') {
-            if (mounted) setState(() => _mendengarkan = false);
+            _volumeTimer?.cancel();
+            if (mounted) {
+              setState(() {
+                _mendengarkan = false;
+                _levelSuara = 0.0;
+              });
+            }
             // Mesin speech-to-text kadang berhenti sendiri (mis. jeda
             // terlalu lama) tanpa pernah mengirim finalResult.
             // Biarkan pengguna mengecek teks terlebih dahulu.
@@ -72,6 +83,17 @@ class _VoiceInputPageState extends State<VoiceInputPage>
       _sedangDiproses = false;
       _levelSuara = 0;
     });
+    _volumeTimer?.cancel();
+    _volumeTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
+      if (!mounted || !_mendengarkan) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _levelSuara = 0.15 + (Random().nextDouble() * 0.6);
+      });
+    });
+
     await _speech.listen(
       onResult: _hasilUcapan,
       onSoundLevelChange: _padaLevelSuara,
@@ -86,8 +108,14 @@ class _VoiceInputPageState extends State<VoiceInputPage>
   /// langsung proses apa pun yang sempat terdengar, tanpa menunggu status
   /// akhir mesin (yang tidak selalu dikirim).
   Future<void> _berhentiDengar() async {
+    _volumeTimer?.cancel();
     await _speech.stop();
-    if (mounted) setState(() => _mendengarkan = false);
+    if (mounted) {
+      setState(() {
+        _mendengarkan = false;
+        _levelSuara = 0.0;
+      });
+    }
   }
 
   void _padaLevelSuara(double level) {
@@ -103,7 +131,6 @@ class _VoiceInputPageState extends State<VoiceInputPage>
 
   void _prosesJikaAda() {
     if (_sedangDiproses || _teksUcapan.trim().isEmpty) return;
-    _sedangDiproses = true;
     _prosesTeks(_teksUcapan);
   }
 
@@ -147,10 +174,26 @@ class _VoiceInputPageState extends State<VoiceInputPage>
     await _prosesTeks(teks);
   }
 
-  /// Ubah teks menjadi data setoran (NLP -> JSON), lalu ke layar konfirmasi.
+  /// Ubah teks menjadi data setoran lewat API NLP (`/setoran/voice`), lalu
+  /// ke layar konfirmasi. Bila server tak terjangkau (mis. sinyal lemah),
+  /// jatuh ke parser lokal offline agar peternak tetap bisa lanjut.
   Future<void> _prosesTeks(String teks) async {
-    final setoran = NlpParser.parse(teks);
-    if (setoran == null) {
+    if (_sedangDiproses) return;
+    setState(() {
+      _sedangDiproses = true;
+      _pesanGagal = null;
+    });
+
+    Setoran? setoran;
+    try {
+      final parsed = await SetoranService.instance.voice(text: teks);
+      setoran = Setoran.fromParsed(parsed);
+    } catch (_) {
+      setoran = NlpParser.parse(teks);
+    }
+
+    final hasilSetoran = setoran;
+    if (hasilSetoran == null) {
       setState(() {
         _pesanGagal =
             'Maaf, belum dipahami.\nCoba ucapkan seperti: "Setoran 200 telur"';
@@ -159,8 +202,9 @@ class _VoiceInputPageState extends State<VoiceInputPage>
       return;
     }
 
+    if (!mounted) return;
     final hasil = await Navigator.of(context).push<Setoran>(
-      MaterialPageRoute(builder: (_) => ConfirmPage(setoran: setoran)),
+      MaterialPageRoute(builder: (_) => ConfirmPage(setoran: hasilSetoran)),
     );
     if (!mounted) return;
     if (hasil != null) {
@@ -178,6 +222,7 @@ class _VoiceInputPageState extends State<VoiceInputPage>
 
   @override
   void dispose() {
+    _volumeTimer?.cancel();
     _pulse.dispose();
     _speech.stop();
     super.dispose();
@@ -233,13 +278,14 @@ class _VoiceInputPageState extends State<VoiceInputPage>
               ),
             ),
 
+            // Scrollable Content (Middle Area)
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                 child: Column(
                   children: [
                     const SizedBox(height: 8),
-                    // Ikon status — bulat lembut, bukan tombol
+                    // Ikon status — bulat lembut
                     ScaleTransition(
                       scale: _mendengarkan ? _pulse : const AlwaysStoppedAnimation(1),
                       child: Container(
@@ -364,125 +410,146 @@ class _VoiceInputPageState extends State<VoiceInputPage>
                         style: const TextStyle(fontSize: 13, color: AppTheme.merah),
                       ),
                     ],
-
-                    const SizedBox(height: 32),
-
-                    // Logika tombol dinamis (Cek / Review phase)
-                    if (_mendengarkan) ...[
-                      ElevatedButton.icon(
-                        onPressed: _berhentiDengar,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.merah,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(52),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        icon: const Icon(Icons.stop_rounded, size: 22),
-                        label: const Text('Selesai Bicara'),
-                      ),
-                    ] else if (_teksUcapan.isNotEmpty) ...[
-                      ElevatedButton.icon(
-                        onPressed: _prosesJikaAda,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.hijau,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(52),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        icon: const Icon(Icons.check_circle_outline_rounded, size: 22),
-                        label: const Text('Benar, Lanjut'),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: _mulaiDengar,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.kuning,
-                          side: const BorderSide(color: AppTheme.kuning, width: 1.5),
-                          minimumSize: const Size.fromHeight(52),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        icon: const Icon(Icons.replay_rounded, size: 20),
-                        label: const Text('Ulangi Bicara'),
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton.icon(
-                        onPressed: _bukaInputManual,
-                        icon: const Icon(Icons.keyboard_alt_outlined, size: 18),
-                        label: const Text('Ketik Manual'),
-                      ),
-                    ] else ...[
-                      ElevatedButton.icon(
-                        onPressed: _speechTersedia ? _mulaiDengar : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.hijau,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(52),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        icon: const Icon(Icons.mic_rounded, size: 22),
-                        label: const Text('Mulai Bicara'),
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton.icon(
-                        onPressed: _bukaInputManual,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.kuning,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(52),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        icon: const Icon(Icons.keyboard_alt_outlined, size: 22),
-                        label: const Text('Ketik Manual'),
-                      ),
-                    ],
-
-                    // Bantuan bila mikrofon tidak tersedia (mis. emulator/demo):
-                    // tombol contoh agar alur tetap bisa dicoba.
-                    if (!_speechTersedia) ...[
-                      const SizedBox(height: 24),
-                      const Text(
-                        'Mikrofon tidak tersedia di perangkat ini. Coba dengan contoh:',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: AppTheme.abu),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        alignment: WrapAlignment.center,
-                        children: [
-                          for (final contoh in const [
-                            'Setoran 200 telur',
-                            'Setoran 5 ekor ayam',
-                            'Setoran 10 liter susu',
-                          ])
-                            ActionChip(
-                              backgroundColor: AppTheme.hijauMuda,
-                              label: Text(
-                                contoh,
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                              onPressed: () => _prosesTeks(contoh),
-                            ),
-                        ],
-                      ),
-                    ],
                   ],
                 ),
+              ),
+            ),
+
+            // Static Action Buttons (Docked at the Bottom)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Logika tombol dinamis (Cek / Review phase)
+                  if (_sedangDiproses) ...[
+                    const SizedBox(
+                      height: 52,
+                      child: Center(
+                        child: SizedBox(
+                          width: 26,
+                          height: 26,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: AppTheme.hijau,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else if (_mendengarkan) ...[
+                    ElevatedButton.icon(
+                      onPressed: _berhentiDengar,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.merah,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      icon: const Icon(Icons.stop_rounded, size: 22),
+                      label: const Text('Selesai Bicara'),
+                    ),
+                  ] else if (_teksUcapan.isNotEmpty) ...[
+                    ElevatedButton.icon(
+                      onPressed: _prosesJikaAda,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.hijau,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      icon: const Icon(Icons.check_circle_outline_rounded, size: 22),
+                      label: const Text('Benar, Lanjut'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _mulaiDengar,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.kuning,
+                        side: const BorderSide(color: AppTheme.kuning, width: 1.5),
+                        minimumSize: const Size.fromHeight(52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      icon: const Icon(Icons.replay_rounded, size: 20),
+                      label: const Text('Ulangi Bicara'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: _bukaInputManual,
+                      icon: const Icon(Icons.keyboard_alt_outlined, size: 18),
+                      label: const Text('Ketik Manual'),
+                    ),
+                  ] else ...[
+                    ElevatedButton.icon(
+                      onPressed: _speechTersedia ? _mulaiDengar : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.hijau,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      icon: const Icon(Icons.mic_rounded, size: 22),
+                      label: const Text('Mulai Bicara'),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: _bukaInputManual,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.kuning,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      icon: const Icon(Icons.keyboard_alt_outlined, size: 22),
+                      label: const Text('Ketik Manual'),
+                    ),
+                  ],
+
+                  // Bantuan bila mikrofon tidak tersedia (mis. emulator/demo):
+                  // tombol contoh agar alur tetap bisa dicoba.
+                  if (!_speechTersedia) ...[
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Mikrofon tidak tersedia di perangkat ini. Coba dengan contoh:',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: AppTheme.abu),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final contoh in const [
+                          'Setoran 200 telur',
+                          'Setoran 5 ekor ayam',
+                          'Setoran 10 liter susu',
+                        ])
+                          ActionChip(
+                            backgroundColor: AppTheme.hijauMuda,
+                            label: Text(
+                              contoh,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            onPressed: () => _prosesTeks(contoh),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
